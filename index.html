@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#cc0000">
+<title>CRI 856 AJ — Checklist</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f2f3f5;color:#222;min-height:100vh;-webkit-tap-highlight-color:transparent}
+  .app{max-width:900px;margin:0 auto;padding:12px;padding-bottom:120px}
+  header{background:linear-gradient(135deg,#c00 0%,#8a0000 100%);color:#fff;
+    padding:16px;border-radius:12px;margin-bottom:12px;position:sticky;top:8px;z-index:10;
+    box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  header h1{font-size:18px;letter-spacing:.3px}
+  header .subtitle{font-size:13px;opacity:.92;margin-top:6px;line-height:1.4}
+  header .meta{font-size:11px;opacity:.8;margin-top:4px}
+  .progress-bar{height:6px;background:rgba(255,255,255,.3);border-radius:3px;
+    margin-top:10px;overflow:hidden}
+  .progress-bar .fill{height:100%;background:#fff;border-radius:3px;transition:width .3s}
+  .section{background:#fff;border-radius:12px;margin-bottom:10px;overflow:hidden;
+    box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .section-header{display:flex;align-items:center;padding:14px;cursor:pointer;
+    user-select:none;gap:10px}
+  .section-header:active{background:#f5f5f5}
+  .section-header .chevron{transition:transform .2s;font-size:12px;color:#888;width:12px}
+  .section-header.open .chevron{transform:rotate(90deg)}
+  .section-header .title{flex:1;font-weight:600;font-size:15px}
+  .section-header .status{font-size:12px;padding:3px 10px;border-radius:12px;
+    background:#eee;color:#666;font-weight:600}
+  .section-header .status.ok{background:#d4edda;color:#155724}
+  .section-header .status.partial{background:#fff3cd;color:#856404}
+  .section-body{display:none}
+  .section-header.open + .section-body{display:block}
+  .subsection-header{padding:10px 14px;font-size:13px;font-weight:600;color:#555;
+    background:#fafafa;border-top:1px solid #eee;display:flex;justify-content:space-between;
+    align-items:center}
+  .subsection-header .status{font-size:11px;padding:2px 8px;border-radius:10px;
+    background:#eee;color:#666}
+  .subsection-header .status.ok{background:#d4edda;color:#155724}
+  .subsection-header .status.partial{background:#fff3cd;color:#856404}
+  .item{padding:12px 14px;border-top:1px solid #f0f0f0}
+  .item-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .item-name{flex:1;font-size:14px;line-height:1.3}
+  .item-name .variante{font-size:11px;color:#888;display:block;margin-top:2px;font-weight:400}
+  .status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .status-dot.ok{background:#28a745}
+  .status-dot.mancante{background:#dc3545}
+  .status-dot.da_reintegrare{background:#ffc107}
+  .status-dot.scaduto{background:#6f42c1}
+  .status-dot.non_verificato{background:#ddd;border:1px solid #ccc}
+  .stepper{display:inline-flex;align-items:center;gap:8px;background:#f0f0f0;
+    border-radius:20px;padding:4px}
+  .stepper button{width:34px;height:34px;border-radius:50%;border:none;background:#fff;
+    color:#333;font-size:20px;font-weight:600;cursor:pointer;line-height:1}
+  .stepper button:active{background:#ddd}
+  .stepper .value{min-width:26px;text-align:center;font-weight:700;font-size:15px}
+  .stepper .qta-target{font-size:11px;color:#888;margin:0 4px 0 0}
+  .qty-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .qty-input{width:80px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;
+    font-size:16px;font-weight:700;text-align:center;font-family:inherit;background:#fff}
+  .qty-input:focus{outline:2px solid #c00;outline-offset:-2px;border-color:#c00}
+  .qty-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .qty-chip{padding:6px 12px;border-radius:16px;border:1px solid #ddd;background:#fff;
+    font-size:13px;font-weight:600;cursor:pointer;color:#333;font-family:inherit}
+  .qty-chip:active{background:#f0f0f0}
+  .qty-chip.active{background:#c00;color:#fff;border-color:#c00}
+  .qty-target-label{font-size:12px;color:#888;font-weight:500}
+  .toggle{display:inline-flex;background:#f0f0f0;border-radius:20px;padding:4px;gap:4px}
+  .toggle button{padding:8px 16px;border-radius:16px;border:none;background:transparent;
+    font-size:13px;font-weight:600;cursor:pointer;color:#555;font-family:inherit}
+  .toggle button.active.ok{background:#28a745;color:#fff}
+  .toggle button.active.mancante{background:#dc3545;color:#fff}
+  .bar-input{display:inline-flex;align-items:center;gap:6px}
+  .bar-input input{width:90px;padding:10px;border:1px solid #ddd;border-radius:8px;
+    font-size:16px;text-align:right;font-family:inherit;font-weight:700}
+  .variante-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .variante-label{width:34px;font-weight:700;font-size:14px;color:#333}
+  .override-btn{margin-top:6px;background:none;border:1px solid #ddd;color:#856404;
+    font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer}
+  .note-btn{margin-top:8px;background:none;border:none;color:#0066cc;font-size:12px;
+    cursor:pointer;padding:4px 0;font-weight:500}
+  .note-display{font-size:12px;color:#666;margin-top:4px;font-style:italic;
+    background:#fafafa;padding:6px 8px;border-radius:6px;border-left:3px solid #ffc107}
+  .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;
+    border-top:1px solid #e0e0e0;padding:10px 12px;display:flex;gap:8px;
+    box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:20}
+  .bottom-bar button{flex:1;padding:14px;border-radius:10px;border:none;font-size:15px;
+    font-weight:600;cursor:pointer;font-family:inherit}
+  .btn-secondary{background:#e9ecef;color:#333}
+  .btn-secondary:active{background:#d5d9dd}
+  .btn-shopping{background:#fff3cd;color:#856404;position:relative;flex:.8}
+  .btn-shopping:active{background:#ffe69c}
+  .btn-shopping.has-items{background:#ff9800;color:#fff}
+  .btn-shopping.has-items:active{background:#e08800}
+  .btn-shopping .badge{background:rgba(0,0,0,.15);padding:1px 6px;border-radius:10px;
+    font-size:12px;margin-left:4px}
+  .btn-shopping.has-items .badge{background:rgba(255,255,255,.3)}
+  .btn-primary{background:#c00;color:#fff}
+  .btn-primary:active{background:#a00}
+  .btn-warning{background:#ff9800!important;color:#fff!important}
+  .btn-warning:active{background:#e08800!important}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;
+    align-items:center;justify-content:center;padding:16px;z-index:100}
+  .modal{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:88vh;
+    display:flex;flex-direction:column;overflow:hidden}
+  .modal-header{padding:16px;border-bottom:1px solid #eee;font-weight:600;font-size:16px;
+    display:flex;justify-content:space-between;align-items:center}
+  .modal-header .close{background:none;border:none;font-size:24px;cursor:pointer;
+    color:#888;line-height:1;padding:0 4px}
+  .modal-body{padding:16px;overflow-y:auto;flex:1}
+  .modal-body pre{background:#f5f5f5;padding:12px;border-radius:8px;font-size:12px;
+    white-space:pre-wrap;word-break:break-word;font-family:'SF Mono',Menlo,monospace;
+    line-height:1.5;max-height:40vh;overflow-y:auto}
+  .modal-body textarea{width:100%;min-height:100px;padding:10px;border:1px solid #ddd;
+    border-radius:8px;font-family:inherit;font-size:14px;resize:vertical}
+  .modal-footer{padding:12px 16px;border-top:1px solid #eee;display:flex;gap:8px;
+    flex-wrap:wrap}
+  .modal-footer button{padding:10px 14px;border-radius:8px;border:none;font-weight:600;
+    cursor:pointer;font-size:13px;font-family:inherit}
+  .modal-info{font-size:12px;color:#888;padding:0 16px 12px;margin-top:-4px;
+    line-height:1.5}
+  .toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%);background:#333;
+    color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:200;
+    animation:toast 2.2s ease-in-out}
+  @keyframes toast{0%{opacity:0;transform:translateX(-50%) translateY(10px)}
+    12%{opacity:1;transform:translateX(-50%) translateY(0)}
+    88%{opacity:1;transform:translateX(-50%) translateY(0)}
+    100%{opacity:0;transform:translateX(-50%) translateY(10px)}}
+  .reset-btn{background:rgba(255,255,255,.2);border:none;color:#fff;font-size:11px;
+    padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:500;margin-left:8px}
+  .reset-btn:active{background:rgba(255,255,255,.35)}
+  .shop-group{padding:10px 0;border-bottom:1px solid #eee}
+  .shop-group:last-child{border-bottom:none}
+  .shop-group-title{font-size:12px;font-weight:700;color:#c00;text-transform:uppercase;
+    letter-spacing:.5px;margin-bottom:6px}
+  .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .shop-item input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:#28a745}
+  .shop-item .shop-info{flex:1;font-size:14px;line-height:1.3}
+  .shop-item .shop-info.picked{text-decoration:line-through;color:#999}
+  .shop-item .shop-need{font-size:12px;color:#c00;font-weight:600;margin-top:2px}
+  .shop-item .shop-need.verifica{color:#888;font-weight:500}
+  .shop-item .shop-status{font-size:10px;padding:2px 6px;border-radius:8px;
+    font-weight:700;margin-left:4px}
+  .shop-item .shop-status.mancante{background:#f8d7da;color:#721c24}
+  .shop-item .shop-status.da_reintegrare{background:#fff3cd;color:#856404}
+  .shop-item .shop-status.scaduto{background:#e2d5f1;color:#4a1a6b}
+  .shop-item .shop-status.non_verificato{background:#e9ecef;color:#6c757d}
+  .shop-empty{text-align:center;padding:40px 20px;color:#888;font-size:14px}
+  .shop-summary{display:flex;gap:16px;margin-bottom:12px;padding:12px;background:#f8f9fa;
+    border-radius:10px;font-size:13px;font-weight:600}
+  .shop-summary .n{font-size:20px;font-weight:800;display:block}
+  .shop-summary .n.danger{color:#c00}
+  .shop-summary .n.warn{color:#856404}
+  .welcome-list{padding-left:22px;font-size:14px;line-height:1.8;margin-bottom:14px}
+  .welcome-list li{margin-bottom:4px}
+  .welcome-warn{background:#fff3cd;padding:12px;border-radius:8px;font-size:13px;
+    border-left:3px solid #ffc107;margin-top:10px;line-height:1.5}
+  .welcome-tip{background:#e7f3ff;padding:12px;border-radius:8px;font-size:13px;
+    border-left:3px solid #0066cc;margin-top:10px;line-height:1.5}
+  @media print{
+    body{background:#fff}
+    .bottom-bar,.chevron,.stepper button,.override-btn,.note-btn,.reset-btn,
+    .section-header .status,.subsection-header .status,.qty-chip{display:none!important}
+    header{position:static;background:#c00!important;-webkit-print-color-adjust:exact;
+      print-color-adjust:exact}
+    .section-body{display:block!important}
+    .app{padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h1 id="app-title">CRI 856 AJ — Checklist</h1>
+      <button class="reset-btn" id="btn-reset" title="Nuova verifica">↻ Nuova</button>
+    </div>
+    <div class="subtitle" id="app-subtitle">Inizio...</div>
+    <div class="meta" id="app-meta"></div>
+    <div class="progress-bar"><div class="fill" id="progress-fill" style="width:0%"></div></div>
+  </header>
+  <div id="sections"></div>
+</div>
+<div class="bottom-bar">
+  <button class="btn-shopping" id="btn-shopping">🛒 Da prendere<span class="badge" id="shop-badge">0</span></button>
+  <button class="btn-primary" id="btn-complete">Completa</button>
+</div>
+<div id="modal-root"></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIG — modifica qui la mail del referente
+// ============================================================
+const CONFIG = {
+  referenteEmail: 'referente@example.com',   // <-- CAMBIA QUESTA
+  mezzo: 'CRI 856 AJ',
+  sogliaBombola: 150,
+};
+
+// ============================================================
+// DATI CHECKLIST
+// ============================================================
+const CHECKLIST = [
+  { id:'testata', nome:'Dotazione testata', voci:[
+    {art:'Sedia portantina + cinghie', tipo:'quantita', qta:1},
+    {art:'Caschi', tipo:'quantita', qta:3},
+    {art:'Guanti monouso', tipo:'varianti', varianti:[
+      {v:'S',qta:1},{v:'M',qta:1},{v:'L',qta:1},{v:'XL',qta:1}]},
+    {art:'Rotolo carta', tipo:'quantita', qta:1},
+    {art:'Contenitore taglienti', tipo:'quantita', qta:1},
+    {art:'Disinfettante', tipo:'quantita', qta:1},
+  ]},
+
+  { id:'cassetti', nome:'Cassetti', sottosezioni:[
+    {id:'cassetto_1', nome:'Cassetto 1°', voci:[
+      {art:'Guedel 40mm Rosa', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 50mm Blu', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 60mm Nera', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 70mm Bianca', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 80mm Verde', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 90mm Gialla', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 100mm Rossa', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 110mm Arancione', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Guedel 120mm Viola', tipo:'quantita', qta:1, useStepper:true},
+    ]},
+    {id:'cassetto_2', nome:'Cassetto 2°', voci:[
+      {art:'Piastre DAE Adulto/pediatrico', tipo:'quantita', qta:1},
+      {art:'Guanti sterili', tipo:'quantita', qta:2},
+      {art:'Teli sterili', tipo:'quantita', qta:1},
+    ]},
+  ]},
+
+  { id:'ripiani', nome:'Ripiani cassetti', sottosezioni:[
+    {id:'ripiano_1', nome:'Ripiano 1°', voci:[
+      {art:'Garze sterili', tipo:'quantita', qta:20},
+      {art:'Telo sterile in TNT', tipo:'quantita', qta:2},
+      {art:'Coperta isotermica', tipo:'quantita', qta:5},
+      {art:'Forbici bottonute', tipo:'quantita', qta:1},
+      {art:'Rotolo cerotto', tipo:'quantita', qta:2},
+      {art:'Disinfettante cute', tipo:'quantita', qta:2},
+      {art:'Benda autoadesiva', tipo:'quantita', qta:1},
+      {art:'Bende orlate', tipo:'quantita', qta:5},
+      {art:'Telo triangolare', tipo:'quantita', qta:2},
+    ]},
+    {id:'ripiano_2', nome:'Ripiano 2°', voci:[
+      {art:'Fisiologia 250ml', tipo:'quantita', qta:2},
+      {art:'Fisiologia 100ml', tipo:'quantita', qta:2},
+      {art:'Acqua ossigenata 250ml', tipo:'quantita', qta:3},
+      {art:'Disinfettante cute', tipo:'quantita', qta:2},
+    ]},
+    {id:'ripiano_3', nome:'Ripiano 3°', voci:[
+      {art:'ICE Pack', tipo:'quantita', qta:4},
+      {art:'HOT Pack', tipo:'quantita', qta:2},
+      {art:'Metalline', tipo:'quantita', qta:2},
+    ]},
+    {id:'ripiano_4', nome:'Ripiano 4°', voci:[
+      {art:'Acqua ossigenata 1000ml', tipo:'quantita', qta:1},
+      {art:'Buste spazzatura', tipo:'presenza'},
+    ]},
+  ]},
+
+  { id:'panca', nome:'Panca', voci:[
+    {art:'Padella', tipo:'quantita', qta:1},
+    {art:'Pappagallo', tipo:'quantita', qta:1},
+    {art:'Kit triage', tipo:'quantita', qta:1},
+    {art:'Coperta antifiamma', tipo:'quantita', qta:1},
+    {art:'Cuscino', tipo:'quantita', qta:1},
+  ]},
+
+  { id:'scomparti', nome:'Scomparti superiori', sottosezioni:[
+    {id:'scomparto_A', nome:'Scomparto A', voci:[
+      {art:'Collari cervicali', tipo:'varianti', varianti:[
+        {v:'S',qta:1},{v:'M',qta:1},{v:'L',qta:1}]},
+      {art:'Collari cervicali monovalva', tipo:'quantita', qta:1},
+      {art:'Collari cervicali monovalva pediatrico', tipo:'quantita', qta:1},
+    ]},
+    {id:'scomparto_B', nome:'Scomparto B', voci:[
+      {art:'Garze non sterili', tipo:'presenza'},
+      {art:'Tubo aspirazione + Yankauer', tipo:'quantita', qta:1},
+      {art:'Maschera ossigeno', tipo:'quantita', qta:3},
+      {art:'Maschera ossigeno + reservoir', tipo:'quantita', qta:3},
+      {art:'Maschera ossigeno pediatrica', tipo:'quantita', qta:3},
+      {art:'Maschera ossigeno pediatrica + reservoir', tipo:'quantita', qta:3},
+      {art:'Occhialini nasali', tipo:'quantita', qta:3},
+    ]},
+    {id:'scomparto_C', nome:'Scomparto C', voci:[
+      {art:'Materasso tubolare', tipo:'quantita', qta:1},
+      {art:'Coperta in pile', tipo:'quantita', qta:2},
+      {art:'Occhiali protettivi', tipo:'quantita', qta:3},
+      {art:'Traversina', tipo:'presenza'},
+    ]},
+    {id:'scomparto_D', nome:'Scomparto D', voci:[
+      {art:'Ragno', tipo:'quantita', qta:1},
+      {art:'Fermacapo', tipo:'quantita', qta:1},
+      {art:'Mentoniere', tipo:'quantita', qta:1},
+      {art:'Poggia testa', tipo:'quantita', qta:1},
+      {art:'Cinghie', tipo:'presenza'},
+    ]},
+    {id:'scomparto_E', nome:'Scomparto E', voci:[
+      {art:'Piumone', tipo:'quantita', qta:1},
+    ]},
+  ]},
+
+  { id:'presidi_vano', nome:'Presidi vano', voci:[
+    {art:'Barella Cucciaio', tipo:'quantita', qta:1},
+    {art:'Spinale con cuscino', tipo:'quantita', qta:1},
+    {art:'Barella autocarricante', tipo:'quantita', qta:1},
+    {art:'Telo portaferiti', tipo:'quantita', qta:1},
+    {art:'Bombola portatile 1', tipo:'pressione'},
+    {art:'Bombola portatile 2', tipo:'pressione'},
+    {art:'KED Ferno', tipo:'quantita', qta:1},
+    {art:'Steccobende blu (5 pezzi)', tipo:'quantita', qta:2},
+    {art:'Steccobende arancione (2 pezzi)', tipo:'quantita', qta:1},
+    {art:'Aspiratore secrezioni fisso', tipo:'quantita', qta:1},
+    {art:'Aspiratore secrezioni portatile', tipo:'quantita', qta:1},
+    {art:'Cannula morbida 6 Fr', tipo:'quantita', qta:1, useStepper:true},
+    {art:'Cannula morbida 8 Fr', tipo:'quantita', qta:1, useStepper:true},
+    {art:'Cannula morbida 10 Fr', tipo:'quantita', qta:1, useStepper:true},
+    {art:'Cannula morbida 12 Fr', tipo:'quantita', qta:1, useStepper:true},
+    {art:'Cannula morbida 14 Fr', tipo:'quantita', qta:1, useStepper:true},
+    {art:'Cannula morbida 16 Fr', tipo:'quantita', qta:1, useStepper:true},
+  ]},
+
+  { id:'dae', nome:'DAE', voci:[
+    {art:'DAE', tipo:'quantita', qta:1},
+    {art:'Piastre adulto', tipo:'quantita', qta:1},
+    {art:'Rasoio', tipo:'quantita', qta:2},
+  ]},
+
+  { id:'zaino', nome:'Zaino', sottosezioni:[
+    {id:'zaino_guedel', nome:'Cannule Guedel', voci:[
+      {art:'Guedel 40mm Rosa', tipo:'quantita', qta:2},
+      {art:'Guedel 50mm Blu', tipo:'quantita', qta:2},
+      {art:'Guedel 60mm Nera', tipo:'quantita', qta:2},
+      {art:'Guedel 70mm Bianca', tipo:'quantita', qta:2},
+      {art:'Guedel 80mm Verde', tipo:'quantita', qta:2},
+      {art:'Guedel 90mm Gialla', tipo:'quantita', qta:2},
+      {art:'Guedel 100mm Rossa', tipo:'quantita', qta:2},
+      {art:'Guedel 110mm Arancione', tipo:'quantita', qta:2},
+      {art:'Guedel 120mm Viola', tipo:'quantita', qta:2},
+      {art:'Guanti sterili', tipo:'quantita', qta:2},
+    ]},
+    {id:'zaino_ambu', nome:'AMBU', voci:[
+      {art:'AMBU Pediatrico + reservoir + raccordo + filtro', tipo:'quantita', qta:1},
+      {art:'AMBU Neonatale + reservoir + raccordo + filtro', tipo:'quantita', qta:1},
+      {art:'AMBU Adulto + reservoir + raccordo + filtro', tipo:'quantita', qta:1},
+      {art:'Maschera AMBU misura 00', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 0', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 1', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 2', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 3', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 4', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 5', tipo:'quantita', qta:1, useStepper:true},
+      {art:'Maschera AMBU misura 6', tipo:'quantita', qta:1, useStepper:true},
+    ]},
+    {id:'zaino_medicazione', nome:'Medicazione', voci:[
+      {art:'Garze sterili', tipo:'quantita', qta:20},
+      {art:'Fisiologia 250ml', tipo:'quantita', qta:2},
+      {art:'Disinfettante cute', tipo:'quantita', qta:1},
+      {art:'Laccio/Cinghia emostatico', tipo:'quantita', qta:1},
+      {art:'Cerotto in rotolo', tipo:'quantita', qta:2},
+      {art:'Bende orlate', tipo:'quantita', qta:2},
+      {art:'Benda autoadesiva', tipo:'quantita', qta:1},
+      {art:'Telo TNT (ustioni)', tipo:'quantita', qta:2},
+      {art:'Forbice bottonuta', tipo:'quantita', qta:1},
+      {art:'Telo triangolare', tipo:'quantita', qta:2},
+      {art:'Garze tubulari', tipo:'quantita', qta:2},
+    ]},
+    {id:'zaino_termico', nome:'Termoregolazione', voci:[
+      {art:'ICE Pack', tipo:'quantita', qta:4},
+      {art:'HOT Pack', tipo:'quantita', qta:2},
+      {art:'Coperta isotermica', tipo:'quantita', qta:2},
+    ]},
+    {id:'zaino_o2', nome:'Ossigenoterapia', voci:[
+      {art:'Mascherina O2 reservoir adulto', tipo:'quantita', qta:1},
+      {art:'Mascherina O2 reservoir pediatrica', tipo:'quantita', qta:1},
+      {art:'Maschera ossigenoterapia adulto', tipo:'quantita', qta:1},
+      {art:'Maschera ossigenoterapia pediatrico', tipo:'quantita', qta:2},
+      {art:'Occhialini', tipo:'quantita', qta:2},
+    ]},
+    {id:'zaino_varie', nome:'Varie', voci:[
+      {art:'Garze non sterili', tipo:'presenza'},
+      {art:'Forbici di Robin', tipo:'quantita', qta:1},
+      {art:'Siringa per mascherine', tipo:'quantita', qta:1},
+      {art:'Buste spazzatura (tasca frontale)', tipo:'presenza'},
+    ]},
+  ]},
+
+  { id:'sacca_parametri', nome:'Sacca parametri', voci:[
+    {art:'Sfigmomanometro digitale', tipo:'quantita', qta:1},
+    {art:'Bracciale adulto', tipo:'quantita', qta:1},
+    {art:'Bracciale pediatrico', tipo:'quantita', qta:1},
+    {art:'Termometro digitale', tipo:'quantita', qta:1},
+    {art:'Saturimetro', tipo:'quantita', qta:1},
+    {art:'Buste spazzatura (vomito)', tipo:'presenza'},
+  ]},
+
+  { id:'monitor', nome:'Monitor multiparametrico (opzionale)', opzionale:true, voci:[
+    {art:'Monitor', tipo:'quantita', qta:1},
+    {art:'Cavo ECG 5 terminazioni + elettrodi', tipo:'quantita', qta:1},
+    {art:'Bracciale pressione adulti', tipo:'quantita', qta:1},
+    {art:'Bracciale pressione pediatrico', tipo:'quantita', qta:1},
+    {art:'Bracciale pressione neonatale', tipo:'quantita', qta:1},
+    {art:'Sonda temperatura cutanea', tipo:'quantita', qta:1},
+    {art:'Saturimetro adulti', tipo:'quantita', qta:1},
+    {art:'Saturimetro pediatrico', tipo:'quantita', qta:1},
+    {art:'Rotoli carta per stampante', tipo:'quantita', qta:1},
+    {art:'Cavo di alimentazione', tipo:'quantita', qta:1},
+  ]},
+];
+
+// ============================================================
+// UTILS
+// ============================================================
+const $ = (s) => document.querySelector(s);
+const uuid = () => 'v-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+const nowISO = () => new Date().toISOString();
+const fmtDate = (iso) => new Date(iso).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+CHECKLIST.forEach(sec => {
+  if (sec.voci) sec.voci.forEach((v,i)=>{ v._id = sec.id+'::v'+i; });
+  if (sec.sottosezioni) sec.sottosezioni.forEach(sub => {
+    sub.voci.forEach((v,i)=>{ v._id = sec.id+'::'+sub.id+'::v'+i; });
+  });
+});
+
+function allVoci() {
+  const out = [];
+  CHECKLIST.forEach(sec => {
+    if (sec.voci) sec.voci.forEach(v => out.push({voce:v, sezione:sec}));
+    if (sec.sottosezioni) sec.sottosezioni.forEach(sub =>
+      sub.voci.forEach(v => out.push({voce:v, sezione:sec, sub})));
+  });
+  return out;
+}
+
+// ============================================================
+// STATO
+// ============================================================
+const STORAGE_KEY = 'cri_checklist_856aj_v4';
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.esiti) {
+        s.picked = s.picked || {};
+        return s;
+      }
+    }
+  } catch(e) {}
+  return { id: uuid(), data_ora: nowISO(), stato: 'bozza', esiti: {}, picked: {} };
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function setEsito(id, patch) {
+  state.esiti[id] = { ...(state.esiti[id] || {}), ...patch };
+  saveState(); updateProgress(); checkComplete(); updateShoppingBadge();
+}
+function getEsito(id) { return state.esiti[id] || {}; }
+
+// ============================================================
+// CALCOLO ESITO
+// ============================================================
+function voceStatus(v) {
+  const e = getEsito(v._id);
+  if (e.manual) return e.manual;
+
+  if (v.tipo === 'quantita') {
+    if (e.qta === undefined || e.qta === null) return 'non_verificato';
+    if (e.qta >= v.qta) return 'ok';
+    if (e.qta === 0) return 'mancante';
+    return 'da_reintegrare';
+  }
+  if (v.tipo === 'presenza') {
+    if (e.presenza === undefined) return 'non_verificato';
+    return e.presenza ? 'ok' : 'mancante';
+  }
+  if (v.tipo === 'pressione') {
+    if (e.bar === undefined || e.bar === null) return 'non_verificato';
+    return e.bar >= CONFIG.sogliaBombola ? 'ok' : 'da_reintegrare';
+  }
+  if (v.tipo === 'varianti') {
+    const vars = e.varianti || {};
+    let any = false, allOk = true;
+    v.varianti.forEach(vv => {
+      const val = vars[vv.v];
+      if (val === undefined) allOk = false;
+      else { any = true; if (val < vv.qta) allOk = false; }
+    });
+    if (!any) return 'non_verificato';
+    return allOk ? 'ok' : 'da_reintegrare';
+  }
+  return 'non_verificato';
+}
+
+// ============================================================
+// COSA MANCA
+// ============================================================
+function missingInfo(voce, e) {
+  const st = voceStatus(voce);
+  if (st === 'ok') return null;
+  if (st === 'non_verificato') {
+    return { status:'non_verificato', text:'Da controllare', qty:0 };
+  }
+  if (e.manual === 'scaduto') {
+    return { status:'scaduto', text:'Scaduto — sostituire', qty:1 };
+  }
+  if (voce.tipo === 'quantita') {
+    const cur = e.qta ?? 0;
+    const diff = voce.qta - cur;
+    return { status:st, text: diff > 0 ? `Mancano ${diff}` : 'Mancante', qty: Math.max(diff,1) };
+  }
+  if (voce.tipo === 'presenza') {
+    return { status:st, text:'Mancante', qty:1 };
+  }
+  if (voce.tipo === 'pressione') {
+    return { status:st, text:`Ricaricare (${e.bar ?? 0} bar)`, qty:1 };
+  }
+  if (voce.tipo === 'varianti') {
+    const vars = e.varianti || {};
+    const parts = voce.varianti.map(vv => {
+      const v = vars[vv.v] ?? 0;
+      const d = vv.qta - v;
+      return d > 0 ? `${vv.v}: ${d}` : null;
+    }).filter(Boolean);
+    return { status:st, text: parts.join(', ') || 'Mancante', qty:1 };
+  }
+  return { status:st, text:'Mancante', qty:1 };
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const c = $('#sections'); c.innerHTML = '';
+  CHECKLIST.forEach(sec => c.appendChild(renderSection(sec)));
+  updateProgress(); checkComplete(); updateMeta(); updateShoppingBadge();
+}
+
+function renderSection(sec) {
+  const div = document.createElement('div'); div.className = 'section'; div.dataset.sid = sec.id;
+  const stats = sectionStats(sec);
+  const header = document.createElement('div'); header.className = 'section-header';
+  header.innerHTML = `
+    <span class="chevron">▶</span>
+    <span class="title">${escapeHtml(sec.nome)}${sec.opzionale?' ★':''}</span>
+    <span class="status ${stats.badge}">${stats.ok}/${stats.total}</span>
+  `;
+  header.addEventListener('click', () => header.classList.toggle('open'));
+  const body = document.createElement('div'); body.className = 'section-body';
+  if (sec.voci) sec.voci.forEach(v => body.appendChild(renderVoce(v)));
+  if (sec.sottosezioni) sec.sottosezioni.forEach(sub => {
+    const sDiv = document.createElement('div'); sDiv.className = 'subsection';
+    const sStat = sectionStats({voci:sub.voci});
+    const sHead = document.createElement('div'); sHead.className = 'subsection-header';
+    sHead.innerHTML = `<span>${escapeHtml(sub.nome)}</span>
+      <span class="status ${sStat.badge}">${sStat.ok}/${sStat.total}</span>`;
+    sDiv.appendChild(sHead);
+    sub.voci.forEach(v => sDiv.appendChild(renderVoce(v)));
+    body.appendChild(sDiv);
+  });
+  div.appendChild(header); div.appendChild(body);
+  return div;
+}
+
+function renderVoce(v) {
+  const div = document.createElement('div'); div.className = 'item'; div.dataset.vid = v._id;
+  const e = getEsito(v._id);
+  const status = voceStatus(v);
+  const row = document.createElement('div'); row.className = 'item-row';
+  row.innerHTML = `
+    <span class="status-dot ${status}"></span>
+    <div class="item-name">${escapeHtml(v.art)}
+      ${v.variante?`<span class="variante">${escapeHtml(v.variante)}</span>`:''}
+    </div>`;
+  div.appendChild(row);
+
+  if (v.tipo === 'quantita') {
+    if (v.useStepper) {
+      const cur = e.qta ?? 0;
+      div.appendChild(makeStepper(cur, v.qta, (val) => {
+        setEsito(v._id, {qta: val, manual: undefined});
+        rerenderItem(v, div);
+      }));
+    } else if (v.qta === 1) {
+      const isPres = e.qta === 1, isAss = e.qta === 0;
+      const wrap = document.createElement('div'); wrap.className = 'toggle';
+      wrap.innerHTML = `
+        <button class="${isPres?'active ok':''}" data-act="ok">Presente</button>
+        <button class="${isAss?'active mancante':''}" data-act="no">Assente</button>`;
+      wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const ok = b.dataset.act === 'ok';
+        setEsito(v._id, {qta: ok ? 1 : 0, manual: undefined});
+        rerenderItem(v, div);
+      }));
+      div.appendChild(wrap);
+    } else if (v.qta >= 5) {
+      div.appendChild(makeQtyInput(v, div, e, v.qta));
+    } else {
+      const cur = e.qta ?? 0;
+      div.appendChild(makeStepper(cur, v.qta, (val) => {
+        setEsito(v._id, {qta: val, manual: undefined});
+        rerenderItem(v, div);
+      }));
+    }
+  }
+  else if (v.tipo === 'presenza') {
+    const isPres = e.presenza === true, isAss = e.presenza === false;
+    const wrap = document.createElement('div'); wrap.className = 'toggle';
+    wrap.innerHTML = `
+      <button class="${isPres?'active ok':''}" data-act="ok">Presente</button>
+      <button class="${isAss?'active mancante':''}" data-act="no">Assente</button>`;
+    wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const ok = b.dataset.act === 'ok';
+      setEsito(v._id, {presenza: ok, manual: undefined});
+      rerenderItem(v, div);
+    }));
+    div.appendChild(wrap);
+  }
+  else if (v.tipo === 'pressione') {
+    const wrap = document.createElement('div'); wrap.className = 'bar-input';
+    wrap.innerHTML = `<input type="number" inputmode="decimal" placeholder="150"
+      value="${e.bar ?? ''}" min="0" max="300" step="1"><span>bar</span>`;
+    const inp = wrap.querySelector('input');
+    inp.addEventListener('input', () => {
+      const val = parseFloat(inp.value);
+      if (!isNaN(val)) {
+        setEsito(v._id, {bar: val, manual: undefined});
+        updateDot(v, div);
+      }
+    });
+    div.appendChild(wrap);
+  }
+  else if (v.tipo === 'varianti') {
+    v.varianti.forEach(vv => {
+      const row = document.createElement('div'); row.className = 'variante-row';
+      const cur = (e.varianti && e.varianti[vv.v]) ?? undefined;
+      row.innerHTML = `<span class="variante-label">${escapeHtml(vv.v)}</span>`;
+      if (vv.qta === 1) {
+        const isPres = cur === 1, isAss = cur === 0;
+        const wrap = document.createElement('div'); wrap.className = 'toggle';
+        wrap.innerHTML = `
+          <button class="${isPres?'active ok':''}" data-act="ok">Sì</button>
+          <button class="${isAss?'active mancante':''}" data-act="no">No</button>`;
+        wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          const ok = b.dataset.act === 'ok';
+          const vars = {...(e.varianti||{}), [vv.v]: ok ? 1 : 0};
+          setEsito(v._id, {varianti: vars, manual: undefined});
+          rerenderItem(v, div);
+        }));
+        row.appendChild(wrap);
+      } else {
+        row.appendChild(makeStepper(cur ?? 0, vv.qta, (val) => {
+          const vars = {...(e.varianti||{}), [vv.v]: val};
+          setEsito(v._id, {varianti: vars, manual: undefined});
+          rerenderItem(v, div);
+        }));
+      }
+      div.appendChild(row);
+    });
+  }
+
+  if (status !== 'ok' && status !== 'non_verificato') {
+    const btn = document.createElement('button'); btn.className = 'override-btn';
+    btn.textContent = e.manual === 'scaduto' ? '↺ Rimuovi scaduto' : '⚠ Segna scaduto';
+    btn.addEventListener('click', () => {
+      setEsito(v._id, {manual: e.manual === 'scaduto' ? undefined : 'scaduto'});
+      rerenderItem(v, div);
+    });
+    div.appendChild(btn);
+  }
+
+  const nBtn = document.createElement('button'); nBtn.className = 'note-btn';
+  nBtn.textContent = e.note ? '✎ Modifica nota' : '+ Aggiungi nota';
+  nBtn.addEventListener('click', () => showNoteDialog(v, div));
+  div.appendChild(nBtn);
+  if (e.note) {
+    const nd = document.createElement('div'); nd.className = 'note-display';
+    nd.textContent = 'Nota: ' + e.note;
+    div.appendChild(nd);
+  }
+  return div;
+}
+
+function makeQtyInput(v, itemDiv, e, target) {
+  const wrap = document.createElement('div'); wrap.className = 'qty-box';
+  const inpWrap = document.createElement('div');
+  inpWrap.style.display = 'flex'; inpWrap.style.alignItems = 'center'; inpWrap.style.gap = '8px';
+  const inp = document.createElement('input');
+  inp.type = 'number'; inp.className = 'qty-input';
+  inp.inputMode = 'numeric'; inp.min = '0'; inp.max = '999';
+  inp.value = (e.qta !== undefined && e.qta !== null) ? e.qta : '';
+  inp.placeholder = String(target);
+  const label = document.createElement('span');
+  label.className = 'qty-target-label';
+  label.textContent = `/ ${target}`;
+  inp.addEventListener('input', () => {
+    const raw = inp.value;
+    if (raw === '') {
+      const esiti = state.esiti[v._id] || {};
+      delete esiti.qta; delete esiti.manual;
+      state.esiti[v._id] = esiti;
+      saveState(); updateProgress(); checkComplete(); updateShoppingBadge();
+      updateDot(v, itemDiv); updateChips();
+      return;
+    }
+    const val = parseInt(raw, 10);
+    if (!isNaN(val)) {
+      setEsito(v._id, {qta: val, manual: undefined});
+      updateDot(v, itemDiv); updateChips();
+    }
+  });
+  inpWrap.appendChild(inp); inpWrap.appendChild(label);
+  wrap.appendChild(inpWrap);
+
+  const presets = document.createElement('div'); presets.className = 'qty-presets';
+  const half = Math.floor(target / 2);
+  const values = [...new Set([0, half, target, target + 5].filter(n => n >= 0))];
+  values.sort((a,b) => a - b);
+  const chips = [];
+  values.forEach(val => {
+    const b = document.createElement('button'); b.className = 'qty-chip';
+    b.type = 'button'; b.textContent = String(val);
+    b.addEventListener('click', () => {
+      setEsito(v._id, {qta: val, manual: undefined});
+      rerenderItem(v, itemDiv);
+    });
+    presets.appendChild(b);
+    chips.push({btn:b, val});
+  });
+  function updateChips() {
+    const cur = state.esiti[v._id]?.qta;
+    chips.forEach(c => c.btn.classList.toggle('active', c.val === cur));
+  }
+  updateChips();
+  wrap.appendChild(presets);
+  return wrap;
+}
+
+function makeStepper(cur, target, onChange) {
+  const w = document.createElement('div'); w.className = 'stepper';
+  w.innerHTML = `
+    <button data-act="minus">−</button>
+    <span class="value">${cur}</span>
+    <span class="qta-target">/ ${target}</span>
+    <button data-act="plus">+</button>`;
+  w.querySelector('[data-act=minus]').addEventListener('click', () => onChange(Math.max(0, cur - 1)));
+  w.querySelector('[data-act=plus]').addEventListener('click', () => onChange(cur + 1));
+  return w;
+}
+
+function updateDot(v, div) {
+  const d = div.querySelector('.status-dot');
+  if (d) d.className = 'status-dot ' + voceStatus(v);
+}
+
+function rerenderItem(v, div) {
+  const parent = div.parentNode;
+  if (!parent) return;
+  parent.replaceChild(renderVoce(v), div);
+  updateProgress(); checkComplete(); updateShoppingBadge();
+  const secDiv = parent.closest('.section');
+  if (secDiv) {
+    const sec = CHECKLIST.find(s => s.id === secDiv.dataset.sid);
+    if (sec) {
+      const st = sectionStats(sec);
+      const badge = secDiv.querySelector('.section-header .status');
+      if (badge) { badge.className = 'status ' + st.badge;
+        badge.textContent = `${st.ok}/${st.total}`; }
+    }
+  }
+}
+
+// ============================================================
+// STATISTICHE
+// ============================================================
+function sectionStats(sec) {
+  let voci = sec.voci ? [...sec.voci] : [];
+  if (sec.sottosezioni) sec.sottosezioni.forEach(s => voci = voci.concat(s.voci));
+  const total = voci.length;
+  const ok = voci.filter(v => voceStatus(v) === 'ok').length;
+  const ver = voci.filter(v => voceStatus(v) !== 'non_verificato').length;
+  let badge = 'empty';
+  if (ver > 0) badge = (ok === total) ? 'ok' : 'partial';
+  return {total, ok, ver, badge};
+}
+
+function updateProgress() {
+  const all = allVoci();
+  const total = all.length;
+  const ok = all.filter(({voce}) => voceStatus(voce) === 'ok').length;
+  const ver = all.filter(({voce}) => voceStatus(voce) !== 'non_verificato').length;
+  $('#progress-fill').style.width = Math.round(ver/total*100) + '%';
+  const daPrendere = all.filter(({voce}) => {
+    const s = voceStatus(voce);
+    return s === 'mancante' || s === 'da_reintegrare' || s === 'scaduto';
+  }).length;
+  const daControllare = all.filter(({voce}) => voceStatus(voce) === 'non_verificato').length;
+  $('#app-subtitle').textContent = `✔ ${ok}/${total} OK • 🛒 ${daPrendere} da prendere • ❓ ${daControllare} da controllare`;
+}
+
+function updateMeta() {
+  $('#app-meta').textContent = `Data: ${fmtDate(state.data_ora)} • Stato: ${state.stato}`;
+}
+
+function updateShoppingBadge() {
+  const all = allVoci();
+  const daPrendere = all.filter(({voce}) => {
+    const s = voceStatus(voce);
+    return s === 'mancante' || s === 'da_reintegrare' || s === 'scaduto';
+  });
+  const btn = $('#btn-shopping');
+  const badge = $('#shop-badge');
+  badge.textContent = daPrendere.length;
+  btn.classList.toggle('has-items', daPrendere.length > 0);
+}
+
+function checkComplete() {
+  const all = allVoci();
+  const remaining = all.filter(({voce}) => voceStatus(voce) === 'non_verificato').length;
+  const btn = $('#btn-complete');
+  btn.disabled = false;
+  if (remaining > 0) {
+    btn.textContent = `Completa (${remaining} non verificati)`;
+    btn.classList.add('btn-warning');
+  } else {
+    btn.textContent = 'Completa e invia';
+    btn.classList.remove('btn-warning');
+  }
+}
+
+// ============================================================
+// NOTA
+// ============================================================
+function showNoteDialog(v, itemDiv) {
+  const e = getEsito(v._id);
+  const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header"><span>Nota</span><button class="close">×</button></div>
+      <div class="modal-body">
+        <div style="margin-bottom:8px;font-weight:600;font-size:14px">${escapeHtml(v.art)}</div>
+        <textarea id="note-ta" placeholder="Aggiungi una nota...">${escapeHtml(e.note||'')}</textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="note-cancel">Annulla</button>
+        <button class="btn-primary" id="note-save">Salva</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  const ta = modal.querySelector('#note-ta'); ta.focus();
+  const close = () => modal.remove();
+  modal.querySelector('.close').addEventListener('click', close);
+  modal.querySelector('#note-cancel').addEventListener('click', close);
+  modal.addEventListener('click', ev => { if (ev.target === modal) close(); });
+  modal.querySelector('#note-save').addEventListener('click', () => {
+    setEsito(v._id, {note: ta.value.trim()});
+    close(); rerenderItem(v, itemDiv);
+  });
+}
+
+// ============================================================
+// SHOPPING LIST
+// ============================================================
+function showShoppingList() {
+  const all = allVoci();
+  const groups = {};
+  let countDaPrendere = 0;
+  let countDaControllare = 0;
+
+  all.forEach(({voce, sezione, sub}) => {
+    const st = voceStatus(voce);
+    if (st === 'ok') return;
+    const e = getEsito(voce._id);
+    const info = missingInfo(voce, e);
+    if (!info) return;
+    const path = sub ? `${sezione.nome} › ${sub.nome}` : sezione.nome;
+    if (!groups[path]) groups[path] = [];
+    groups[path].push({voce, sezione, sub, st, info, e});
+    if (st === 'non_verificato') countDaControllare++;
+    else countDaPrendere++;
+  });
+
+  const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+  const isEmpty = Object.keys(groups).length === 0;
+  let bodyHtml = '';
+
+  if (isEmpty) {
+    bodyHtml = '<div class="shop-empty">✅ Tutto a posto!<br>Nessun articolo da prendere o controllare.</div>';
+  } else {
+    bodyHtml += `
+      <div class="shop-summary">
+        <div><span class="n danger">${countDaPrendere}</span>da prendere</div>
+        <div><span class="n warn">${countDaControllare}</span>da controllare</div>
+      </div>
+    `;
+    Object.keys(groups).forEach(path => {
+      bodyHtml += `<div class="shop-group">
+        <div class="shop-group-title">${escapeHtml(path)}</div>`;
+      groups[path].forEach(({voce, st, info}) => {
+        const picked = !!state.picked[voce._id];
+        const statusLabel = st === 'non_verificato' ? 'DA VERIFICARE'
+          : st === 'mancante' ? 'MANCANTE'
+          : st === 'da_reintegrare' ? 'DA REINTEGRARE'
+          : st === 'scaduto' ? 'SCADUTO' : st.toUpperCase();
+        bodyHtml += `
+          <div class="shop-item" data-vid="${voce._id}">
+            <input type="checkbox" ${picked?'checked':''} data-vid="${voce._id}">
+            <div class="shop-info ${picked?'picked':''}">
+              ${escapeHtml(voce.art)}
+              <span class="shop-status ${st}">${statusLabel}</span>
+              <div class="shop-need ${st==='non_verificato'?'verifica':''}">${escapeHtml(info.text)}</div>
+            </div>
+          </div>`;
+      });
+      bodyHtml += '</div>';
+    });
+  }
+
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <span>🛒 Lista da prendere</span>
+        <button class="close">×</button>
+      </div>
+      <div class="modal-body">${bodyHtml}</div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="shop-close-btn">Chiudi</button>
+        <button class="btn-secondary" id="shop-reset-picked">Azzera spunte</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  const close = () => modal.remove();
+  modal.querySelector('.close').addEventListener('click', close);
+  modal.querySelector('#shop-close-btn').addEventListener('click', close);
+  modal.addEventListener('click', ev => { if (ev.target === modal) close(); });
+
+  modal.querySelectorAll('.shop-item input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const vid = cb.dataset.vid;
+      if (cb.checked) state.picked[vid] = true;
+      else delete state.picked[vid];
+      saveState();
+      const itemDiv = cb.closest('.shop-item');
+      const infoDiv = itemDiv.querySelector('.shop-info');
+      infoDiv.classList.toggle('picked', cb.checked);
+    });
+  });
+
+  modal.querySelector('#shop-reset-picked').addEventListener('click', () => {
+    if (!confirm('Azzerare tutte le spunte della lista?')) return;
+    state.picked = {}; saveState();
+    modal.remove(); showShoppingList();
+  });
+}
+
+// ============================================================
+// REPORT
+// ============================================================
+function buildFullReport() {
+  const all = allVoci();
+  const lines = [];
+  const SEP = '═'.repeat(58);
+  const DASH = '─'.repeat(58);
+
+  lines.push(SEP);
+  lines.push('  🚑 CHECKLIST MEZZI — ' + CONFIG.mezzo);
+  lines.push('  Verifica del ' + fmtDate(state.data_ora));
+  lines.push(SEP);
+  lines.push('');
+
+  const grouped = { daPrendere:{}, daVerificare:{}, ok:{} };
+  let countOk = 0, countPrendere = 0, countVerificare = 0;
+
+  all.forEach(({voce, sezione, sub}) => {
+    const st = voceStatus(voce);
+    const e = getEsito(voce._id);
+    const path = sub ? `${sezione.nome} › ${sub.nome}` : sezione.nome;
+
+    if (st === 'non_verificato') {
+      countVerificare++;
+      if (!grouped.daVerificare[path]) grouped.daVerificare[path] = [];
+      grouped.daVerificare[path].push(voce.art);
+    } else if (st === 'ok') {
+      countOk++;
+      if (!grouped.ok[path]) grouped.ok[path] = [];
+      let detail = '';
+      if (voce.tipo === 'quantita') detail = `${e.qta ?? 0}/${voce.qta}`;
+      else if (voce.tipo === 'presenza') detail = 'presente';
+      else if (voce.tipo === 'pressione') detail = `${e.bar ?? '?'} bar`;
+      else if (voce.tipo === 'varianti')
+        detail = voce.varianti.map(vv => `${vv.v}:${e.varianti?.[vv.v] ?? '?'}`).join(' ');
+      grouped.ok[path].push(`${voce.art} — ${detail}`);
+    } else {
+      countPrendere++;
+      if (!grouped.daPrendere[path]) grouped.daPrendere[path] = [];
+      const info = missingInfo(voce, e);
+      let block = `• ${voce.art}\n  ${info ? info.text : 'Mancante'}`;
+      if (voce.tipo === 'quantita' && !e.manual) {
+        block += ` (verificati ${e.qta ?? 0} su ${voce.qta})`;
+      }
+      if (e.note) block += `\n  📝 Nota: ${e.note}`;
+      grouped.daPrendere[path].push(block);
+    }
+  });
+
+  const statoFinale = countVerificare > 0 ? 'INCOMPLETA'
+    : (countPrendere > 0 ? 'CON ANOMALIE' : 'COMPLETA');
+
+  lines.push('  📋 RIEPILOGO');
+  lines.push('  ' + DASH);
+  lines.push(`  ✅  Voci OK ................ ${countOk} / ${all.length}`);
+  lines.push(`  🛒  Da prendere ............ ${countPrendere}`);
+  lines.push(`  ❓  Da verificare .......... ${countVerificare}`);
+  lines.push('  ' + DASH);
+  lines.push(`  Stato: ${statoFinale}`);
+  lines.push('');
+
+  if (countPrendere > 0) {
+    lines.push('');
+    lines.push(`🛒 DA PRENDERE (${countPrendere})`);
+    lines.push(SEP);
+    Object.keys(grouped.daPrendere).forEach(path => {
+      lines.push(`▸ ${path}`);
+      grouped.daPrendere[path].forEach(block => {
+        lines.push('  ' + block.replace(/\n/g, '\n  '));
+      });
+      lines.push('');
+    });
+  }
+
+  if (countVerificare > 0) {
+    lines.push('');
+    lines.push(`❓ DA VERIFICARE (${countVerificare})`);
+    lines.push(SEP);
+    Object.keys(grouped.daVerificare).forEach(path => {
+      lines.push(`▸ ${path}`);
+      grouped.daVerificare[path].forEach(a => lines.push(`  • ${a}`));
+      lines.push('');
+    });
+  }
+
+  if (countOk > 0) {
+    lines.push('');
+    lines.push(`✅ VOCI OK (${countOk})`);
+    lines.push(SEP);
+    Object.keys(grouped.ok).forEach(path => {
+      lines.push(`▸ ${path}`);
+      grouped.ok[path].forEach(l => lines.push(`  • ${l}`));
+      lines.push('');
+    });
+  }
+
+  lines.push('');
+  lines.push(DASH);
+  lines.push(`Report generato: ${fmtDate(nowISO())}`);
+  lines.push(`Controllo effettuato: ${fmtDate(state.data_ora)}`);
+  return lines.join('\n');
+}
+
+function buildCompactSummary(maxTopItems = 15) {
+  const all = allVoci();
+  const lines = [];
+  let countOk = 0, countPrendere = 0, countVerificare = 0;
+  const topItems = [];
+
+  all.forEach(({voce, sezione, sub}) => {
+    const st = voceStatus(voce);
+    const e = getEsito(voce._id);
+    const path = sub ? `${sezione.nome} › ${sub.nome}` : sezione.nome;
+
+    if (st === 'non_verificato') countVerificare++;
+    else if (st === 'ok') countOk++;
+    else {
+      countPrendere++;
+      const info = missingInfo(voce, e);
+      topItems.push(`• ${voce.art} — ${info ? info.text : 'mancante'} (${path})`);
+    }
+  });
+
+  const statoFinale = countVerificare > 0 ? 'INCOMPLETA'
+    : (countPrendere > 0 ? 'CON ANOMALIE' : 'COMPLETA');
+
+  lines.push(`🚑 CHECKLIST MEZZI — ${CONFIG.mezzo}`);
+  lines.push(`Data verifica: ${fmtDate(state.data_ora)}`);
+  lines.push('');
+  lines.push('📋 RIEPILOGO');
+  lines.push(`  ✅ OK: ${countOk}/${all.length}`);
+  lines.push(`  🛒 Da prendere: ${countPrendere}`);
+  lines.push(`  ❓ Da verificare: ${countVerificare}`);
+  lines.push(`  Stato: ${statoFinale}`);
+  lines.push('');
+
+  if (topItems.length > 0) {
+    const header = topItems.length > maxTopItems
+      ? `🛒 DA PRENDERE (${topItems.length}, primi ${maxTopItems}):`
+      : `🛒 DA PRENDERE (${topItems.length}):`;
+    lines.push(header);
+    topItems.slice(0, maxTopItems).forEach(l => lines.push(l));
+    if (topItems.length > maxTopItems) {
+      lines.push(`  ... e altre ${topItems.length - maxTopItems} voci`);
+    }
+    lines.push('');
+  }
+
+  lines.push('📎 Dettaglio completo nel file .txt allegato.');
+  return lines.join('\n');
+}
+
+// ============================================================
+// MODAL DI BENVENUTO — avvertenze iniziali
+// ============================================================
+function showWelcomeModal() {
+  const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <span>👋 Benvenuto nella checklist</span>
+        <button class="close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:10px;font-size:14px;font-weight:600">
+          Come funziona:
+        </p>
+        <ol class="welcome-list">
+          <li>Apri una sezione e compila le voci</li>
+          <li>La bozza si salva da sola: puoi chiudere e riprendere dopo</li>
+          <li>Quando sei in magazzino apri <b>🛒 Da prendere</b> per la lista del materiale</li>
+          <li>Premi <b>Completa</b> per inviare (ti avvisa se mancano voci)</li>
+        </ol>
+        <div class="welcome-warn">
+          ⚠️ <b>Informiamo che dal momento in cui verrà inviata la checklist sarà possibile all'utente e al resto dell'equipaggio
+        </div>
+        <div class="welcome-tip">
+          💡 <b>Suggerimento:</b> usa <b>Salva bozza</b> prima di chiudere l'app
+          se vuoi essere sicuro di non perdere i dati. La bozza
+          si salva automaticamente ad ogni modifica.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="welcome-ok">Ho capito, inizia</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  const close = () => modal.remove();
+  modal.querySelector('.close').addEventListener('click', close);
+  modal.querySelector('#welcome-ok').addEventListener('click', close);
+  modal.addEventListener('click', ev => { if (ev.target === modal) close(); });
+}
+
+// ============================================================
+// BOTTONI PRINCIPALI
+// ============================================================
+$('#btn-shopping').addEventListener('click', showShoppingList);
+
+$('#btn-reset').addEventListener('click', () => {
+  if (!confirm('Iniziare una nuova verifica? La bozza attuale verrà eliminata.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { id: uuid(), data_ora: nowISO(), stato: 'bozza', esiti: {}, picked: {} };
+  saveState(); render(); toast('Nuova verifica pronta');
+  showWelcomeModal();
+});
+
+$('#btn-complete').addEventListener('click', () => {
+  const all = allVoci();
+  const nonVer = all.filter(({voce}) => voceStatus(voce) === 'non_verificato');
+  if (nonVer.length > 0) {
+    showIncompleteWarning(nonVer, () => proceedToSend());
+  } else {
+    proceedToSend();
+  }
+});
+
+function proceedToSend() {
+  state.stato = 'completata'; state.data_ora = nowISO(); saveState();
+  updateMeta(); showSendDialog();
+}
+
+// ============================================================
+// WARNING INCOMPLETA
+// ============================================================
+function showIncompleteWarning(nonVer, onConfirm) {
+  const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+  const sample = nonVer.slice(0, 25);
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <span>⚠ Checklist incompleta</span>
+        <button class="close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:12px;font-size:14px">
+          <b>${nonVer.length} ${nonVer.length===1?'voce non è stata verificata':'voci non sono state verificate'}</b>.
+          Vuoi inviare comunque la checklist?
+        </p>
+        <div style="background:#fff3cd;padding:12px;border-radius:8px;font-size:13px;
+          border-left:3px solid #ffc107;max-height:240px;overflow-y:auto">
+          ${sample.map(({voce, sezione, sub}) => {
+            const path = sub ? `${sezione.nome} › ${sub.nome}` : sezione.nome;
+            return `<div style="padding:2px 0">• ${escapeHtml(path)} — ${escapeHtml(voce.art)}</div>`;
+          }).join('')}
+          ${nonVer.length > 25 ? `<div style="padding-top:8px;color:#856404;font-style:italic">... e altre ${nonVer.length - 25} voci</div>` : ''}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="warn-cancel">Torna alla checklist</button>
+        <button class="btn-primary" id="warn-ok">Invia comunque</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  const close = () => modal.remove();
+  modal.querySelector('.close').addEventListener('click', close);
+  modal.querySelector('#warn-cancel').addEventListener('click', close);
+  modal.addEventListener('click', ev => { if (ev.target === modal) close(); });
+  modal.querySelector('#warn-ok').addEventListener('click', () => {
+    modal.remove(); onConfirm();
+  });
+}
+
+// ============================================================
+// DIALOG INVIO (con WhatsApp + Email)
+// ============================================================
+function showSendDialog() {
+  const fullReport = buildFullReport();
+  const compact = buildCompactSummary();
+  const fname = `checklist_${CONFIG.mezzo.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.txt`;
+
+  const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <span>Riepilogo verifica</span>
+        <button class="close">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:6px;font-size:11px;color:#888;font-weight:700;
+          text-transform:uppercase;letter-spacing:.5px">
+          Anteprima messaggio
+        </div>
+        <pre style="max-height:32vh">${escapeHtml(compact)}</pre>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#0066cc;
+            padding:8px 0">
+            Mostra report completo (${fullReport.length} caratteri)
+          </summary>
+          <pre style="max-height:35vh;margin-top:8px">${escapeHtml(fullReport)}</pre>
+        </details>
+      </div>
+      <div class="modal-info">
+        Referente: <b>${escapeHtml(CONFIG.referenteEmail)}</b><br>
+        <b>📱 WhatsApp</b>: su mobile apre il foglio di condivisione con il file allegato;
+        su desktop scarica il .txt e apre WhatsApp Web con il riepilogo.<br>
+        <b>📧 Email</b>: scarica il file e apre l'email con il riepilogo (ricordati di allegarlo).
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="copy-btn">Copia report</button>
+        <button class="btn-secondary" id="wa-btn"
+          style="background:#25D366;color:#fff">📱 WhatsApp</button>
+        <button class="btn-primary" id="mail-btn">📧 Email</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  const close = () => modal.remove();
+  modal.querySelector('.close').addEventListener('click', close);
+  modal.addEventListener('click', ev => { if (ev.target === modal) close(); });
+
+  function downloadTxt() {
+    const blob = new Blob([fullReport], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  modal.querySelector('#copy-btn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(fullReport); toast('Report copiato'); }
+    catch(e) { toast('Impossibile copiare'); }
+  });
+
+  // ===== WHATSAPP =====
+  modal.querySelector('#wa-btn').addEventListener('click', async () => {
+    const file = new File([fullReport], fname, {type:'text/plain'});
+    let shared = false;
+
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
+        await navigator.share({
+          title: `Checklist ${CONFIG.mezzo}`,
+          text: compact,
+          files: [file],
+        });
+        shared = true;
+        toast('Condiviso');
+      }
+    } catch(e) {
+      if (e.name === 'AbortError') return;
+    }
+
+    if (!shared) {
+      // Fallback desktop: scarica il .txt + apre wa.me con il testo
+      downloadTxt();
+      const waText = encodeURIComponent(compact);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const url = isMobile
+        ? `whatsapp://send?text=${waText}`
+        : `https://wa.me/?text=${waText}`;
+      window.open(url, '_blank');
+      toast('WhatsApp aperto — allega il .txt scaricato');
+    }
+
+    state.stato = 'inviata'; state.inviata_il = nowISO();
+    saveState(); updateMeta();
+    close();
+  });
+
+  // ===== EMAIL =====
+  modal.querySelector('#mail-btn').addEventListener('click', () => {
+    downloadTxt();
+    const subject = encodeURIComponent(`Checklist ${CONFIG.mezzo} - ${fmtDate(state.data_ora)}`);
+    const bodyEnc = encodeURIComponent(compact);
+    setTimeout(() => {
+      window.location.href = `mailto:${CONFIG.referenteEmail}?subject=${subject}&body=${bodyEnc}`;
+    }, 600);
+    state.stato = 'inviata'; state.inviata_il = nowISO();
+    saveState(); updateMeta();
+    toast(`Email aperta — allega "${fname}"`);
+  });
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastT;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2200);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  $('#app-title').textContent = CONFIG.mezzo + ' — Checklist';
+  render();
+  // Mostra il modal di benvenuto se non c'è ancora una bozza
+  if (Object.keys(state.esiti).length === 0) {
+    showWelcomeModal();
+  }
+}
+init();
+</script>
+</body>
+</html>
